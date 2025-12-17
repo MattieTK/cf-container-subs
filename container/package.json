@@ -1,0 +1,10 @@
+{
+  "name": "ffmpeg-extractor",
+  "version": "1.0.0",
+  "description": "FFmpeg audio extraction service for Cloudflare Containers",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {}
+}

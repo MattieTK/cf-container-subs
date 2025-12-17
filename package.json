@@ -1,0 +1,22 @@
+{
+  "name": "cf-containers-subs",
+  "version": "1.0.0",
+  "description": "Cloudflare Containers + Workers AI for media transcription to SRT",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "build:container": "npx wrangler containers build ./container --tag cf-srt-ffmpeg",
+    "push:container": "npx wrangler containers push cf-srt-ffmpeg",
+    "types": "npx wrangler types",
+    "setup:r2": "npx wrangler r2 bucket create cf-srt-temp-media && npx wrangler r2 bucket create cf-srt-output && npx wrangler r2 bucket lifecycle add cf-srt-output --name expire-7-days --expire-days 7"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.0.31"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241205.0",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.55.0"
+  }
+}

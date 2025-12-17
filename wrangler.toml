@@ -1,0 +1,37 @@
+name = "cf-containers-subs"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Observability
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# R2 Buckets
+[[r2_buckets]]
+binding = "TEMP_MEDIA"
+bucket_name = "cf-srt-temp-media"
+
+[[r2_buckets]]
+binding = "SRT_OUTPUT"
+bucket_name = "cf-srt-output"
+
+# Workers AI binding
+[ai]
+binding = "AI"
+
+# Container binding
+[[containers]]
+class_name = "FFmpegContainer"
+image = "registry.cloudflare.com/240e340132a0949a7f970e9c2d0e1758/cf-srt-ffmpeg:v3"
+max_instances = 10
+instance_type = "standard-1"
+
+[[durable_objects.bindings]]
+name = "FFMPEG_CONTAINER"
+class_name = "FFmpegContainer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FFmpegContainer"]
