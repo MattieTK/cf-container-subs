@@ -32,3 +32,6 @@ coverage/
 
 # Claude Code
 .claude/
+
+# Cloudflare CLI output
+.cloudflare/
