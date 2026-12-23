@@ -21,7 +21,7 @@ npm run push:container   # Push container to Cloudflare registry
 
 # Setup
 npm run setup:r2         # Create required R2 buckets with lifecycle rules
-npm run types            # Generate TypeScript types from wrangler.toml
+npm run types            # Generate TypeScript types from cloudflare.config.ts
 ```
 
 ## Architecture
@@ -46,7 +46,7 @@ npm run types            # Generate TypeScript types from wrangler.toml
 6. SRT stored in `SRT_OUTPUT` R2 bucket (7-day retention)
 7. Container destroyed, temp files cleaned up
 
-## Key Bindings (wrangler.toml)
+## Key Bindings (cloudflare.config.ts)
 
 - `TEMP_MEDIA` - R2 bucket for temporary uploads
 - `SRT_OUTPUT` - R2 bucket for output SRT files (7-day lifecycle)

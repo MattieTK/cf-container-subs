@@ -63,7 +63,7 @@ Media transcription service using Cloudflare Containers, Workers AI (Whisper), a
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 18+
-- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
+- [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/get-started/) (installed as a dev dependency, so `npx cf` works after `npm install`)
 - Cloudflare account with:
   - Workers paid plan (for Containers and AI)
   - R2 enabled
@@ -81,11 +81,12 @@ npm install
 
 ```bash
 # Create temp bucket for uploads
-wrangler r2 bucket create cf-srt-temp-media
+npx cf r2 buckets create --name cf-srt-temp-media
 
 # Create output bucket for SRT files with 7-day lifecycle
-wrangler r2 bucket create cf-srt-output
-wrangler r2 bucket lifecycle add cf-srt-output --name expire-7-days --expire-days 7
+npx cf r2 buckets create --name cf-srt-output
+npx cf r2 buckets lifecycle replace cf-srt-output --force \
+  --rules '[{"id":"expire-7-days","enabled":true,"conditions":{"prefix":""},"deleteObjectsTransition":{"condition":{"type":"Age","maxAge":604800}}}]'
 ```
 
 Or use the convenience script:
@@ -97,16 +98,16 @@ npm run setup:r2
 
 ```bash
 # Build the FFmpeg container
-wrangler containers build ./container --tag ffmpeg-extractor
+npx cf containers build ./container --tag cf-srt-ffmpeg
 
 # Push to Cloudflare registry
-wrangler containers push ffmpeg-extractor
+npx cf containers push --tag cf-srt-ffmpeg
 ```
 
 ### 4. Deploy the worker
 
 ```bash
-wrangler deploy
+npm run deploy   # runs `cf deploy`
 ```
 
 ## Development
@@ -140,7 +141,7 @@ cf-containers-subs/
 │   ├── Dockerfile         # FFmpeg container image
 │   ├── package.json       # Container dependencies
 │   └── server.js          # Audio extraction HTTP server
-├── wrangler.toml          # Wrangler configuration
+├── cloudflare.config.ts   # Cloudflare CLI (cf) configuration
 ├── package.json           # Project dependencies
 └── tsconfig.json          # TypeScript configuration
 ```
@@ -156,7 +157,7 @@ cf-containers-subs/
 
 ## Configuration
 
-### wrangler.toml
+### cloudflare.config.ts
 
 Key bindings:
 
@@ -206,14 +207,11 @@ All logs are JSON-formatted with consistent fields:
 ### Viewing Logs
 
 ```bash
-# Real-time logs during development
-wrangler tail
+# Stream live logs from the deployed Worker (newline-delimited JSON)
+npx cf observability tail --worker cf-containers-subs
 
-# Filter by job ID
-wrangler tail --format=json | jq 'select(.jobId == "abc123")'
-
-# Filter errors only
-wrangler tail --format=json | jq 'select(.level == "error")'
+# Narrow the stream with filters (see `npx cf observability tail --help`)
+npx cf observability tail --worker cf-containers-subs --filters '<filter JSON>'
 ```
 
 ### Container Settings
@@ -248,7 +246,7 @@ wrangler tail --format=json | jq 'select(.level == "error")'
 ## Troubleshooting
 
 ### Container not starting
-- Check container image is pushed: `wrangler containers images list`
+- Check container image is pushed: `npx cf containers images list`
 - Verify Durable Object migration is applied
 
 ### Transcription empty or inaccurate
